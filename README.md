@@ -6,7 +6,7 @@ directly and gives you full manual control over both fans, temperature sensors,
 fan curves, presets and a menu-bar readout.
 
 > Not affiliated with CrystalIDEA (the makers of Macs Fan Control). This is a
-> private, local tool. Only install/run it on a Mac you own.
+> personal, local tool. Only install/run it on a Mac you own.
 
 ## Features
 
