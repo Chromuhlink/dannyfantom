@@ -3,20 +3,20 @@
 <plist version="1.0">
 <dict>
 	<key>Label</key>
-	<string>local.fancontrol.helper</string>
+	<string>local.dannyfantom.helper</string>
 	<key>Program</key>
-	<string>/Library/PrivilegedHelperTools/local.fancontrol.helper</string>
+	<string>/Library/PrivilegedHelperTools/local.dannyfantom.helper</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>/Library/PrivilegedHelperTools/local.fancontrol.helper</string>
+		<string>/Library/PrivilegedHelperTools/local.dannyfantom.helper</string>
 	</array>
 	<key>RunAtLoad</key>
 	<true/>
 	<key>KeepAlive</key>
 	<true/>
 	<key>StandardOutPath</key>
-	<string>/var/log/local.fancontrol.helper.log</string>
+	<string>/var/log/local.dannyfantom.helper.log</string>
 	<key>StandardErrorPath</key>
-	<string>/var/log/local.fancontrol.helper.log</string>
+	<string>/var/log/local.dannyfantom.helper.log</string>
 </dict>
 </plist>

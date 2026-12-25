@@ -1,8 +1,8 @@
 /*
- * local.fancontrol.helper
+ * local.dannyfantom.helper
  *
  * Small root daemon that performs the privileged SMC fan writes for the
- * Fan Control app. It listens on a Unix domain socket that is only
+ * Danny Fantom app. It listens on a Unix domain socket that is only
  * accessible to root and the admin group (the app runs as an admin user).
  *
  * Protocol: one text command per line, one line response.
@@ -44,7 +44,7 @@
 
 #define HELPER_VERSION "1.0.0"
 #define MAX_FANS 10
-#define DEFAULT_SOCKET_PATH "/var/run/local.fancontrol.sock"
+#define DEFAULT_SOCKET_PATH "/var/run/local.dannyfantom.sock"
 #define ADMIN_GID 80
 
 static CSMCConnection *g_smc = NULL;
@@ -60,7 +60,7 @@ static void log_msg(const char *fmt, ...) {
     struct tm tmv;
     localtime_r(&now, &tmv);
     strftime(ts, sizeof(ts), "%Y-%m-%d %H:%M:%S", &tmv);
-    fprintf(stderr, "[%s] helper: ", ts);
+    fprintf(stderr, "[%s] dannyfantom-helper: ", ts);
     va_list ap;
     va_start(ap, fmt);
     vfprintf(stderr, fmt, ap);
@@ -368,7 +368,7 @@ int main(int argc, char **argv) {
     sigaction(SIGINT, &sa, NULL);
     sigaction(SIGHUP, &sa, NULL);
 
-    const char *env_sock = getenv("FANCTLD_SOCKET");
+    const char *env_sock = getenv("DANNYFANTOM_HELPER_SOCKET");
     g_socket_path = (env_sock && *env_sock) ? env_sock : DEFAULT_SOCKET_PATH;
 
     g_smc = smc_open();

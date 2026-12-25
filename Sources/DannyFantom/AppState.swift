@@ -53,7 +53,7 @@ final class AppState: ObservableObject {
 
     // MARK: Private state
 
-    private static let stateKey = "local.fancontrol.state.v1"
+    private static let stateKey = "dannyfantom.state.v1"
 
     private var smc: SMCClient?
     private var timer: Timer?
@@ -70,7 +70,7 @@ final class AppState: ObservableObject {
     private var applyWorkItems: [Int: DispatchWorkItem] = [:]
     private var refreshAfterApplyWorkItem: DispatchWorkItem?
 
-    private let helperQueue = DispatchQueue(label: "local.fancontrol.helper-queue", qos: .userInitiated)
+    private let helperQueue = DispatchQueue(label: "local.dannyfantom.helper-queue", qos: .userInitiated)
     private var helperCheckInFlight = false
     private var lastHelperCheck = Date.distantPast
 
@@ -113,7 +113,15 @@ final class AppState: ObservableObject {
     // MARK: Persistence
 
     private func loadState() {
-        guard let data = UserDefaults.standard.data(forKey: Self.stateKey),
+        var data = UserDefaults.standard.data(forKey: Self.stateKey)
+        if data == nil,
+           let legacy = UserDefaults.standard.persistentDomain(forName: "local.fancontrol"),
+           let legacyData = legacy["local.fancontrol.state.v1"] as? Data {
+            // One-time migration from the earlier "Fan Control Local" build.
+            data = legacyData
+            didChangeStateDuringLoad = true
+        }
+        guard let data = data,
               let decoded = try? JSONDecoder().decode(PersistedState.self, from: data) else {
             return
         }

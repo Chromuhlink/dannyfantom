@@ -1,12 +1,16 @@
-# Fan Control
+# Danny Fantom
 
-A local, native macOS version of a Macs Fan Control–style app, built for this
-machine (MacBook Pro 18,2 — Apple M1 Max, macOS 27). It talks to the AppleSMC
-directly and gives you full manual control over both fans, temperature sensors,
-fan curves, presets and a menu-bar readout.
+**Danny Fantom** is a local, native macOS version of a Macs Fan Control–style
+app, built for this machine (MacBook Pro 18,2 — Apple M1 Max, macOS 27). It
+talks to the AppleSMC directly and gives you full manual control over both
+fans, temperature sensors, fan curves, presets and a menu-bar readout.
 
 > Not affiliated with CrystalIDEA (the makers of Macs Fan Control). This is a
 > personal, local tool. Only install/run it on a Mac you own.
+
+- Repo: https://github.com/Chromuhlink/dannyfantom (public)
+- Project folder: `/Users/chromuh/dannyfantom`
+- Installed app: `/Applications/Danny Fantom.app` (bundle id `local.dannyfantom`)
 
 ## Features
 
@@ -20,8 +24,8 @@ fan curves, presets and a menu-bar readout.
     min temp → min RPM, max temp → max RPM (with live computed target).
 - **Temperature sensor browser** — curated Apple Silicon names (8 P-cores,
   2 E-cores, 4 GPU sensors, memory, airflow, NAND/SSD, battery, Wi-Fi) plus
-  every raw SMC `T*` float sensor under “Show all SMC sensors”. Searchable and
-  sortable by click; select a row to focus it in the history chart.
+  every raw SMC `T*` float sensor under “Show all SMC sensors”. Searchable;
+  select a row to focus it in the history chart.
 - **History charts** — 6-minute temperature and fan-speed history.
 - **Menu bar item** — hottest temperature and fan RPM at a glance, fan status,
   Reset All to Auto, presets (Quiet / Maximum cooling) and Preferences.
@@ -42,7 +46,7 @@ Requirements: Xcode / Swift toolchain installed (Xcode 27 used here), macOS 14+.
 
 ```bash
 cd /Users/chromuh/dannyfantom
-./scripts/build.sh      # -> dist/Fan Control.app
+./scripts/build.sh      # -> dist/Danny Fantom.app
 ./scripts/install.sh    # copies to /Applications and launches it
 ```
 
@@ -53,38 +57,41 @@ The app is ad-hoc signed (`codesign -s -`), which is fine for local use.
 Reading fans and sensors works immediately. Changing fan speeds needs root, so
 the app uses a tiny privileged helper:
 
-- Binary: `/Library/PrivilegedHelperTools/local.fancontrol.helper`
-- LaunchDaemon: `/Library/LaunchDaemons/local.fancontrol.helper.plist`
-- Socket: `/var/run/local.fancontrol.sock` (root:admin, mode 0660)
-- Log: `/var/log/local.fancontrol.helper.log`
+- Binary: `/Library/PrivilegedHelperTools/local.dannyfantom.helper`
+- LaunchDaemon: `/Library/LaunchDaemons/local.dannyfantom.helper.plist`
+- Socket: `/var/run/local.dannyfantom.sock` (root:admin, mode 0660)
+- Log: `/var/log/local.dannyfantom.helper.log`
 
 Click **Install Helper…** in the orange banner (or Preferences → Privileged
 Helper). macOS shows the standard administrator password prompt once. To
 remove it: Preferences → **Uninstall…**, or manually:
 
 ```bash
-sudo launchctl bootout system/local.fancontrol.helper
-sudo rm -f /Library/PrivilegedHelperTools/local.fancontrol.helper \
-           /Library/LaunchDaemons/local.fancontrol.helper.plist \
-           /var/run/local.fancontrol.sock
+sudo launchctl bootout system/local.dannyfantom.helper
+sudo rm -f /Library/PrivilegedHelperTools/local.dannyfantom.helper \
+           /Library/LaunchDaemons/local.dannyfantom.helper.plist \
+           /var/run/local.dannyfantom.sock
 ```
+
+Installing the helper also removes the older `local.fancontrol.helper` from
+the earlier “Fan Control Local” build if it is still present.
 
 ### Important: other fan controllers
 
 If **Macs Fan Control** (or any other fan tool) is running, both apps will try
-to drive the same SMC keys. The app detects Macs Fan Control and shows a banner
-with a **Quit Macs Fan Control** button. Also disable/remove it from Login
-Items if you want this app to be the only controller. When Macs Fan Control
-quits, macOS automatic fan control takes over again until this app writes its
-own targets.
+to drive the same SMC keys. Danny Fantom detects Macs Fan Control and shows a
+banner with a **Quit Macs Fan Control** button. Also disable/remove it from
+Login Items if you want Danny Fantom to be the only controller. When Macs Fan
+Control quits, macOS automatic fan control takes over again until Danny Fantom
+writes its own targets.
 
 ## How it works
 
 ```
 Sources/
   CSMC/                 C library: AppleSMC user-client reads/writes
-  fanctrld/main.c       root helper daemon (Unix socket protocol)
-  FanControl/           SwiftUI app
+  dannyd/main.c         root helper daemon (Unix socket protocol)
+  DannyFantom/          SwiftUI app
     AppState.swift      polling, sensor catalog, control loop, persistence
     SMCClient.swift     Swift wrapper around CSMC (read)
     HelperClient.swift  Unix-socket client for the helper
@@ -108,8 +115,10 @@ scripts/                build.sh, install.sh, make_icon.swift
 - The helper tracks which fans were forced by which client PID. If that client
   dies without resetting/detaching, the helper returns those fans to automatic.
 - State (fan configs + settings) is stored in `UserDefaults` under the app
-  domain `local.fancontrol`. Launch-at-login writes
-  `~/Library/LaunchAgents/local.fancontrol.login.plist` pointing at the app's
+  domain `local.dannyfantom`. On first launch it migrates the saved state from
+  the previous `local.fancontrol` domain (the earlier “Fan Control Local”
+  build), so fan settings survive the rename. Launch-at-login writes
+  `~/Library/LaunchAgents/local.dannyfantom.login.plist` pointing at the app's
   executable (enable it from `/Applications` so the path stays valid).
 
 ### Helper protocol (Unix socket, one line per request)
@@ -127,13 +136,15 @@ DETACH                   -> OK detached   (leave fans forced; stop crash-reset t
 
 Environment variables read at launch (used for UI snapshots and smoke tests):
 
-- `FANCONTROL_SNAPSHOT=/path.png` — save the main window after 3 s.
-  `FANCONTROL_SNAPSHOT_MODE=prefs` snapshots Preferences;
-  `FANCONTROL_SNAPSHOT_PREVIEW=1` shows sensor-based + custom cards;
-  `FANCONTROL_SNAPSHOT_EXIT=1` quits afterwards.
-- `FANCONTROL_SMOKE_FAN=<index>` — temporarily set a fan to min+200 RPM for a
+- `DANNYFANTOM_SNAPSHOT=/path.png` — save the main window after 3 s.
+  `DANNYFANTOM_SNAPSHOT_MODE=prefs` snapshots Preferences;
+  `DANNYFANTOM_SNAPSHOT_PREVIEW=1` shows sensor-based + custom cards;
+  `DANNYFANTOM_SNAPSHOT_EXIT=1` quits afterwards.
+- `DANNYFANTOM_SMOKE_FAN=<index>` — temporarily set a fan to min+200 RPM for a
   few seconds, then restore configs and quit (verifies the whole control path).
-- `FANCONTROL_INSTALL_HELPER_ON_LAUNCH=1` — trigger the installer at launch.
+- `DANNYFANTOM_INSTALL_HELPER_ON_LAUNCH=1` — trigger the installer at launch.
+- `DANNYFANTOM_HELPER_SOCKET=/path.sock` — override the helper socket path
+  (also supported by the helper daemon for non-root testing).
 
 ### Known limitations
 

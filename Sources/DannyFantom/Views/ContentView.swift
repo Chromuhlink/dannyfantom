@@ -28,7 +28,7 @@ struct ContentView: View {
                 .font(.system(size: 24, weight: .medium))
                 .foregroundStyle(Color.accentColor)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Fan Control").font(.title2.weight(.semibold))
+                Text("Danny Fantom").font(.title2.weight(.semibold))
                 Text(state.hardwareSubtitle).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
@@ -80,7 +80,7 @@ struct ContentView: View {
                 if !state.smcAvailable {
                     BannerView(icon: "xmark.octagon.fill", tint: .red,
                                title: "AppleSMC is not available",
-                               message: "Fan Control could not connect to the AppleSMC service on this Mac.")
+                               message: "Danny Fantom could not connect to the AppleSMC service on this Mac.")
                 }
                 if state.helperInstalling {
                     BannerView(icon: "wrench.and.screwdriver.fill", tint: .blue,

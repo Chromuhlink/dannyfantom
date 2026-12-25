@@ -31,21 +31,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     }
 
     /// Hidden developer helpers driven by environment variables:
-    ///   FANCONTROL_INSTALL_HELPER_ON_LAUNCH=1  trigger the helper installer
-    ///   FANCONTROL_SNAPSHOT=/path.png [+ FANCONTROL_SNAPSHOT_MODE=prefs,
-    ///     FANCONTROL_SNAPSHOT_PREVIEW=1, FANCONTROL_SNAPSHOT_EXIT=1]
-    ///   FANCONTROL_SMOKE_FAN=<index>  control a fan at min+200 RPM for a few
+    ///   DANNYFANTOM_INSTALL_HELPER_ON_LAUNCH=1  trigger the helper installer
+    ///   DANNYFANTOM_SNAPSHOT=/path.png [+ DANNYFANTOM_SNAPSHOT_MODE=prefs,
+    ///     DANNYFANTOM_SNAPSHOT_PREVIEW=1, DANNYFANTOM_SNAPSHOT_EXIT=1]
+    ///   DANNYFANTOM_SMOKE_FAN=<index>  control a fan at min+200 RPM for a few
     ///     seconds, then restore the previous state and quit.
     private func scheduleDebugHooks() {
         let env = ProcessInfo.processInfo.environment
 
-        if env["FANCONTROL_INSTALL_HELPER_ON_LAUNCH"] == "1" {
+        if env["DANNYFANTOM_INSTALL_HELPER_ON_LAUNCH"] == "1" {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
                 self?.state.installHelper()
             }
         }
 
-        if let smokeValue = env["FANCONTROL_SMOKE_FAN"], let smokeFan = Int(smokeValue) {
+        if let smokeValue = env["DANNYFANTOM_SMOKE_FAN"], let smokeFan = Int(smokeValue) {
             let originalConfigs = state.configs
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in
                 self?.state.applySmokeConfig(fanIndex: smokeFan)
@@ -57,11 +57,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             }
         }
 
-        guard let path = env["FANCONTROL_SNAPSHOT"], !path.isEmpty else {
+        guard let path = env["DANNYFANTOM_SNAPSHOT"], !path.isEmpty else {
             return
         }
-        let snapshotPreferences = env["FANCONTROL_SNAPSHOT_MODE"] == "prefs"
-        let previewConfigs = env["FANCONTROL_SNAPSHOT_PREVIEW"] == "1"
+        let snapshotPreferences = env["DANNYFANTOM_SNAPSHOT_MODE"] == "prefs"
+        let previewConfigs = env["DANNYFANTOM_SNAPSHOT_PREVIEW"] == "1"
         if snapshotPreferences {
             showPreferences()
         }
@@ -86,7 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
                 if let originalConfigs = originalConfigs {
                     self.state.configs = originalConfigs
                 }
-                if ProcessInfo.processInfo.environment["FANCONTROL_SNAPSHOT_EXIT"] == "1" {
+                if ProcessInfo.processInfo.environment["DANNYFANTOM_SNAPSHOT_EXIT"] == "1" {
                     NSApp.terminate(nil)
                 }
             }
@@ -111,14 +111,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     private func makeMainWindow() -> NSWindow {
         let hosting = NSHostingController(rootView: ContentView(state: state))
         let window = NSWindow(contentViewController: hosting)
-        window.title = "Fan Control"
+        window.title = "Danny Fantom"
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         window.setContentSize(NSSize(width: 1180, height: 900))
         window.minSize = NSSize(width: 1020, height: 860)
         window.isReleasedWhenClosed = false
         window.delegate = self
         window.center()
-        window.setFrameAutosaveName("FanControlMainWindow")
+        window.setFrameAutosaveName("DannyFantomMainWindow")
         return window
     }
 
@@ -163,7 +163,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         let appMenu = NSMenu()
         appItem.submenu = appMenu
 
-        let about = NSMenuItem(title: "About Fan Control", action: #selector(showAboutAction), keyEquivalent: "")
+        let about = NSMenuItem(title: "About Danny Fantom", action: #selector(showAboutAction), keyEquivalent: "")
         about.target = self
         appMenu.addItem(about)
         appMenu.addItem(.separator())
@@ -172,13 +172,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         prefs.target = self
         appMenu.addItem(prefs)
         appMenu.addItem(.separator())
-        appMenu.addItem(NSMenuItem(title: "Hide Fan Control", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h"))
+        appMenu.addItem(NSMenuItem(title: "Hide Danny Fantom", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h"))
         let hideOthers = NSMenuItem(title: "Hide Others", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
         hideOthers.keyEquivalentModifierMask = [.command, .option]
         appMenu.addItem(hideOthers)
         appMenu.addItem(NSMenuItem(title: "Show All", action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: ""))
         appMenu.addItem(.separator())
-        appMenu.addItem(NSMenuItem(title: "Quit Fan Control", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        appMenu.addItem(NSMenuItem(title: "Quit Danny Fantom", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
 
         let editItem = NSMenuItem()
         mainMenu.addItem(editItem)
@@ -209,7 +209,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
                 .foregroundColor: NSColor.secondaryLabelColor,
             ])
         NSApp.orderFrontStandardAboutPanel(options: [
-            .applicationName: "Fan Control",
+            .applicationName: "Danny Fantom",
             .applicationVersion: "1.0.0",
             .credits: credits,
         ])
@@ -220,12 +220,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     private func setupStatusItem() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = item.button {
-            let image = NSImage(systemSymbolName: "fanblades.fill", accessibilityDescription: "Fan Control")
+            let image = NSImage(systemSymbolName: "fanblades.fill", accessibilityDescription: "Danny Fantom")
             image?.isTemplate = true
             button.image = image
             button.imagePosition = .imageLeading
             button.font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .regular)
-            button.toolTip = "Fan Control"
+            button.toolTip = "Danny Fantom"
         }
         let menu = NSMenu()
         menu.delegate = self
@@ -249,7 +249,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
 
-        let openItem = NSMenuItem(title: "Open Fan Control", action: #selector(showMainWindowAction), keyEquivalent: "")
+        let openItem = NSMenuItem(title: "Open Danny Fantom", action: #selector(showMainWindowAction), keyEquivalent: "")
         openItem.target = self
         menu.addItem(openItem)
         menu.addItem(.separator())
@@ -294,7 +294,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         let prefs = NSMenuItem(title: "Preferences…", action: #selector(showPreferencesAction), keyEquivalent: ",")
         prefs.target = self
         menu.addItem(prefs)
-        let quit = NSMenuItem(title: "Quit Fan Control", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let quit = NSMenuItem(title: "Quit Danny Fantom", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         quit.target = NSApp
         menu.addItem(quit)
     }

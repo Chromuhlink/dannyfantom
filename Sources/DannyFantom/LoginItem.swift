@@ -3,7 +3,7 @@ import Foundation
 /// Launch-at-login via a per-user LaunchAgent in ~/Library/LaunchAgents.
 /// The file alone is enough: launchd loads it automatically at the next login.
 enum LoginItem {
-    static let label = "local.fancontrol.login"
+    static let label = "local.dannyfantom.login"
 
     static var plistURL: URL {
         FileManager.default.homeDirectoryForCurrentUser

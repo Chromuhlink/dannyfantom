@@ -5,13 +5,13 @@ struct HelperClientError: LocalizedError {
     var errorDescription: String? { message }
 }
 
-/// Text protocol client for local.fancontrol.helper over a Unix socket.
+/// Text protocol client for local.dannyfantom.helper over a Unix socket.
 enum HelperClient {
     static var socketPath: String {
-        if let env = ProcessInfo.processInfo.environment["FANCTL_SOCKET"], !env.isEmpty {
+        if let env = ProcessInfo.processInfo.environment["DANNYFANTOM_HELPER_SOCKET"], !env.isEmpty {
             return env
         }
-        return "/var/run/local.fancontrol.sock"
+        return "/var/run/local.dannyfantom.sock"
     }
 
     static func send(_ command: String) throws -> String {

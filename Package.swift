@@ -2,10 +2,10 @@
 import PackageDescription
 
 let package = Package(
-    name: "FanControl",
+    name: "DannyFantom",
     platforms: [.macOS(.v14)],
     products: [
-        .executable(name: "FanControl", targets: ["FanControl"]),
+        .executable(name: "DannyFantom", targets: ["DannyFantom"]),
     ],
     targets: [
         .target(
@@ -14,9 +14,9 @@ let package = Package(
             publicHeadersPath: "include"
         ),
         .executableTarget(
-            name: "FanControl",
+            name: "DannyFantom",
             dependencies: ["CSMC"],
-            path: "Sources/FanControl"
+            path: "Sources/DannyFantom"
         ),
     ],
     swiftLanguageVersions: [.v5]

@@ -18,7 +18,7 @@ struct PreferencesView: View {
                         Text("3 seconds").tag(3.0)
                         Text("5 seconds").tag(5.0)
                     }
-                    Toggle("Launch Fan Control at login",
+                    Toggle("Launch Danny Fantom at login",
                            isOn: Binding(get: { state.settings.launchAtLogin },
                                          set: { state.setLaunchAtLogin($0) }))
                     if let message = state.settingsMessage {
@@ -59,7 +59,7 @@ struct PreferencesView: View {
                             Text(state.helperReady ? "Running"
                                  : (state.helperInstalled ? "Installed but not responding" : "Not installed"))
                             if let version = state.helperVersion, state.helperReady {
-                                Text("Version \(version) · /var/run/local.fancontrol.sock")
+                                Text("Version \(version) · /var/run/local.dannyfantom.sock")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -86,7 +86,7 @@ struct PreferencesView: View {
                 }
 
                 Section("About") {
-                    Text("Fan Control 1.0.0 — local SMC fan and temperature control for Apple Silicon Macs.\nReads and writes the AppleSMC directly. Not affiliated with CrystalIDEA.")
+                    Text("Danny Fantom 1.0.0 — local SMC fan and temperature control for Apple Silicon Macs.\nReads and writes the AppleSMC directly. Not affiliated with CrystalIDEA.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

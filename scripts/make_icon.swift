@@ -83,7 +83,7 @@ func drawIcon(size: Int) -> NSBitmapImageRep {
 
 let outputPath = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "AppIcon.icns"
 let fileManager = FileManager.default
-let tmpDir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("fancontrol-icon-\(UUID().uuidString)")
+let tmpDir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("dannyfantom-icon-\(UUID().uuidString)")
 let iconset = tmpDir.appendingPathComponent("AppIcon.iconset")
 try fileManager.createDirectory(at: iconset, withIntermediateDirectories: true)
 defer { try? fileManager.removeItem(at: tmpDir) }

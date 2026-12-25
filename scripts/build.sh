@@ -1,23 +1,24 @@
 #!/bin/bash
 # Builds the SwiftUI app and the privileged helper, then assembles
-# "dist/Fan Control.app".
+# "dist/Danny Fantom.app".
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD="$ROOT/build"
 DIST="$ROOT/dist"
-APP="$DIST/Fan Control.app"
+APP="$DIST/Danny Fantom.app"
+HELPER_NAME="local.dannyfantom.helper"
 
 mkdir -p "$BUILD" "$DIST"
 
-echo "==> Building FanControl (release)"
+echo "==> Building DannyFantom (release)"
 swift build -c release --package-path "$ROOT"
 BIN_DIR="$(swift build -c release --package-path "$ROOT" --show-bin-path)"
 
-echo "==> Building local.fancontrol.helper"
+echo "==> Building $HELPER_NAME"
 clang -O2 -Wall -Wextra -I "$ROOT/Sources/CSMC/include" \
-    "$ROOT/Sources/CSMC/SMC.c" "$ROOT/Sources/fanctrld/main.c" \
-    -framework IOKit -o "$BUILD/local.fancontrol.helper"
+    "$ROOT/Sources/CSMC/SMC.c" "$ROOT/Sources/dannyd/main.c" \
+    -framework IOKit -o "$BUILD/$HELPER_NAME"
 
 if [ ! -f "$ROOT/Resources/AppIcon.icns" ]; then
     echo "==> Generating app icon"
@@ -27,11 +28,11 @@ fi
 echo "==> Assembling app bundle"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN_DIR/FanControl" "$APP/Contents/MacOS/FanControl"
+cp "$BIN_DIR/DannyFantom" "$APP/Contents/MacOS/DannyFantom"
 cp "$ROOT/Resources/Info.plist" "$APP/Contents/Info.plist"
-cp "$BUILD/local.fancontrol.helper" "$APP/Contents/Resources/local.fancontrol.helper"
-chmod 755 "$APP/Contents/Resources/local.fancontrol.helper"
-cp "$ROOT/Resources/local.fancontrol.helper.plist" "$APP/Contents/Resources/local.fancontrol.helper.plist"
+cp "$BUILD/$HELPER_NAME" "$APP/Contents/Resources/$HELPER_NAME"
+chmod 755 "$APP/Contents/Resources/$HELPER_NAME"
+cp "$ROOT/Resources/$HELPER_NAME.plist" "$APP/Contents/Resources/$HELPER_NAME.plist"
 cp "$ROOT/Resources/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
